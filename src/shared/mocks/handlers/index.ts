@@ -1,3 +1,5 @@
 import type { RequestHandler } from 'msw';
 
-export const handlers: RequestHandler[] = [];
+import { auctionHandlers } from './auctions';
+
+export const handlers: RequestHandler[] = [...auctionHandlers];
