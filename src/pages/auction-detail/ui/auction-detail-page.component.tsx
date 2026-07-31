@@ -1,12 +1,13 @@
 import { ArrowBack } from '@mui/icons-material';
-import { Alert, Button, Chip, Skeleton, Stack, Tab, Tabs, Typography } from '@mui/material';
+import { Alert, Button, Chip, Skeleton, Stack, Typography, Tab, Tabs } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 
 import { auctionDetailOptions, mapAuctionDetail } from '@/entities/auction';
+import { PlaceBetDialog } from '@/features/place-bet';
 import ButtonLink from '@/shared/ui/button-link.component';
 
-import BetsPlaceholder from './bets-placeholder.component';
+import BetsTab from './bets-tab.component';
 import InfoTab from './info-tab.component';
 
 const route = getRouteApi('/auctions/$auctionUuid');
@@ -44,6 +45,17 @@ const AuctionDetailPage = () => {
   }
 
   const vm = mapAuctionDetail(data);
+  const isBetOpen = search.bet === true && data.trading.can_set_bet;
+
+  const handlePrimary = () => {
+    if (vm.primaryAction.kind === 'make' || vm.primaryAction.kind === 'edit') {
+      void navigate({ search: (prev) => ({ ...prev, bet: true }) });
+    } else if (vm.primaryAction.kind === 'view') {
+      void navigate({ search: (prev) => ({ ...prev, tab: 'bets' }) });
+    }
+  };
+
+  const closeBet = () => void navigate({ search: (prev) => ({ ...prev, bet: undefined }) });
 
   return (
     <Stack spacing={2}>
@@ -66,10 +78,17 @@ const AuctionDetailPage = () => {
         <Typography variant="h4" sx={{ fontWeight: 700 }}>
           Заявка № {vm.cargoNum}
         </Typography>
-        <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}
+        >
           <Chip label={vm.aucTypeLabel} variant="outlined" />
           <Chip color={vm.statusColor} label={vm.statusLabel} />
           <Chip color={vm.tradingStatusColor} variant="outlined" label={vm.tradingStatusLabel} />
+          <Button variant="contained" disabled={vm.primaryAction.disabled} onClick={handlePrimary}>
+            {vm.primaryAction.label}
+          </Button>
         </Stack>
       </Stack>
 
@@ -83,7 +102,14 @@ const AuctionDetailPage = () => {
         <Tab value="bets" label="Ставки" />
       </Tabs>
 
-      {tab === 'info' ? <InfoTab vm={vm} /> : <BetsPlaceholder />}
+      {tab === 'info' ? <InfoTab vm={vm} /> : <BetsTab auctionUuid={auctionUuid} />}
+
+      <PlaceBetDialog
+        auctionUuid={auctionUuid}
+        trading={data.trading}
+        open={isBetOpen}
+        onClose={closeBet}
+      />
     </Stack>
   );
 };
