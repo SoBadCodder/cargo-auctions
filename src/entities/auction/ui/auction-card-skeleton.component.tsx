@@ -1,25 +1,28 @@
-import { Card, CardContent, Divider, Skeleton, Stack } from '@mui/material';
+import { Box, Card, CardContent, Divider, Skeleton, Stack } from '@mui/material';
+
+import { cardShadow } from '@/shared/config/theme';
 
 const AuctionCardSkeleton = () => (
-  <Card variant="outlined">
+  <Card elevation={0} sx={{ boxShadow: cardShadow }}>
     <CardContent>
-      <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-        <Skeleton width="40%" height={28} />
-        <Skeleton width="25%" height={28} />
+      <Stack spacing={1.25}>
+        <Skeleton width="45%" height={26} />
+        <Stack direction="row" spacing={0.5}>
+          <Skeleton width={72} height={24} />
+          <Skeleton width={72} height={24} />
+          <Skeleton width={40} height={24} />
+        </Stack>
+        <Skeleton width="70%" height={22} />
+        <Skeleton width="55%" height={16} />
+        <Divider />
+        <Skeleton width="40%" height={30} />
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} height={32} />
+          ))}
+        </Box>
       </Stack>
-      <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-        <Skeleton width={80} height={24} />
-        <Skeleton width={80} height={24} />
-      </Stack>
-      <Skeleton width="70%" height={24} sx={{ mt: 1.5 }} />
-      <Skeleton width="50%" height={18} />
-      <Divider sx={{ my: 1.5 }} />
-      <Stack spacing={1}>
-        <Skeleton height={18} />
-        <Skeleton height={18} />
-        <Skeleton height={18} />
-      </Stack>
-      <Skeleton height={36} sx={{ mt: 2 }} />
+      <Skeleton height={36} sx={{ mt: 2, borderRadius: 1 }} />
     </CardContent>
   </Card>
 );

@@ -5,15 +5,16 @@ import {
   Card,
   CardActions,
   CardContent,
-  Chip,
   Divider,
   Stack,
   Typography,
 } from '@mui/material';
 
 import ButtonLink from '@/shared/ui/button-link.component';
+import ChipOverflowGroup, { type ChipDescriptor } from '@/shared/ui/chip-overflow-group.component';
 import Field from '@/shared/ui/field.component';
 import TextLink from '@/shared/ui/text-link.component';
+import { cardShadow, cardShadowHover } from '@/shared/config/theme';
 
 import type { AuctionCardVm } from '../model/view-model';
 
@@ -21,62 +22,96 @@ interface AuctionCardProps {
   auction: AuctionCardVm;
 }
 
+const tabularSx = { fontVariantNumeric: 'tabular-nums' } as const;
+
 const AuctionCard = ({ auction }: AuctionCardProps) => {
   const detailParams = { auctionUuid: auction.uuid };
 
+  const chips: ChipDescriptor[] = [
+    { key: 'status', label: auction.statusLabel, color: auction.statusColor },
+    {
+      key: 'trading',
+      label: auction.tradingStatusLabel,
+      color: auction.tradingStatusColor,
+      variant: 'outlined',
+    },
+    { key: 'type', label: auction.aucTypeLabel, variant: 'outlined' },
+    ...(auction.hasMyBet
+      ? [{ key: 'mybet', label: 'Моя ставка', color: 'primary' } satisfies ChipDescriptor]
+      : []),
+  ];
+
   return (
-    <Card variant="outlined" sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+    <Card
+      elevation={0}
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        boxShadow: cardShadow,
+        transition: 'box-shadow 150ms ease-out',
+        '&:hover': { boxShadow: cardShadowHover },
+      }}
+    >
       <CardContent sx={{ flexGrow: 1 }}>
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}
-        >
-          <TextLink
-            to="/auctions/$auctionUuid"
-            params={detailParams}
-            sx={{ fontWeight: 700, textDecoration: 'none' }}
+        <Stack spacing={1.25}>
+          <Box>
+            <TextLink
+              to="/auctions/$auctionUuid"
+              params={detailParams}
+              sx={{
+                display: 'inline-block',
+                color: 'text.primary',
+                textDecoration: 'none',
+                fontWeight: 700,
+                fontSize: '1.0625rem',
+                lineHeight: 1.3,
+                ...tabularSx,
+                '&:hover': { color: 'primary.main' },
+              }}
+            >
+              № {auction.cargoNum}
+            </TextLink>
+          </Box>
+
+          <ChipOverflowGroup chips={chips} />
+
+          <Box>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, textWrap: 'pretty' }}>
+                {auction.routeFrom}
+              </Typography>
+              <ArrowRightAlt fontSize="small" color="action" />
+              <Typography variant="body2" sx={{ fontWeight: 600, textWrap: 'pretty' }}>
+                {auction.routeTo}
+              </Typography>
+            </Stack>
+            <Typography variant="caption" color="text.secondary" sx={tabularSx}>
+              Погрузка {auction.loadDate} · Выгрузка {auction.unloadDate}
+            </Typography>
+          </Box>
+
+          <Divider />
+
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, ...tabularSx }}>
+              {auction.currentPrice}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={tabularSx}>
+              {auction.pricePerKm}
+            </Typography>
+          </Box>
+
+          <Box
+            sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25, ...tabularSx }}
           >
-            № {auction.cargoNum}
-          </TextLink>
-          <Chip size="small" label={auction.aucTypeLabel} variant="outlined" />
+            <Field label="Груз" value={auction.cargoName} />
+            <Field label="Кузов" value={auction.bodyTypeLabel} />
+            <Field label="Вес" value={auction.cargoWeight} />
+            <Field label="Объём" value={auction.cargoVolume} />
+            <Field label="Шаг ставки" value={auction.bidStep} />
+          </Box>
         </Stack>
-
-        <Stack direction="row" spacing={1} sx={{ mt: 1, flexWrap: 'wrap', gap: 0.5 }}>
-          <Chip size="small" color={auction.statusColor} label={auction.statusLabel} />
-          <Chip
-            size="small"
-            variant="outlined"
-            color={auction.tradingStatusColor}
-            label={auction.tradingStatusLabel}
-          />
-          {auction.hasMyBet ? <Chip size="small" color="primary" label="Моя ставка" /> : null}
-        </Stack>
-
-        <Stack direction="row" spacing={0.5} sx={{ mt: 1.5, alignItems: 'center' }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {auction.routeFrom}
-          </Typography>
-          <ArrowRightAlt fontSize="small" color="action" />
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {auction.routeTo}
-          </Typography>
-        </Stack>
-        <Typography variant="caption" color="text.secondary">
-          Погрузка {auction.loadDate} · Выгрузка {auction.unloadDate}
-        </Typography>
-
-        <Divider sx={{ my: 1.5 }} />
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.5 }}>
-          <Field label="Груз" value={auction.cargoName} />
-          <Field label="Кузов" value={auction.bodyTypeLabel} />
-          <Field label="Вес" value={auction.cargoWeight} />
-          <Field label="Объём" value={auction.cargoVolume} />
-          <Field label="Текущая цена" value={auction.currentPrice} />
-          <Field label="Цена за км" value={auction.pricePerKm} />
-          <Field label="Шаг ставки" value={auction.bidStep} />
-        </Box>
       </CardContent>
 
       <CardActions sx={{ px: 2, pb: 2 }}>
@@ -90,6 +125,11 @@ const AuctionCard = ({ auction }: AuctionCardProps) => {
             params={detailParams}
             fullWidth
             variant="contained"
+            disableElevation
+            sx={{
+              transition: 'transform 120ms ease-out, background-color 150ms ease-out',
+              '&:active': { transform: 'scale(0.96)' },
+            }}
           >
             {auction.primaryAction.label}
           </ButtonLink>
