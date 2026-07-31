@@ -7,7 +7,7 @@ function isMeaningful(value: unknown): boolean {
   return true;
 }
 
-export function cleanFilters(filters: AuctionListFiltersDto): AuctionListFiltersDto {
+export function cleanFilters(filters: Record<string, unknown>): AuctionListFiltersDto {
   const result: AuctionListFiltersDto = {};
   for (const [key, value] of Object.entries(filters)) {
     if (isMeaningful(value)) {
@@ -18,7 +18,7 @@ export function cleanFilters(filters: AuctionListFiltersDto): AuctionListFilters
 }
 
 export function buildAuctionListRequest(
-  filters: AuctionListFiltersDto,
+  filters: Record<string, unknown>,
   page: number,
   pageSize: number,
 ): AuctionListRequestDto {
