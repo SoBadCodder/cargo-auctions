@@ -16,6 +16,7 @@ import { auctionStatusLabels, auctionTypeLabels } from '@/entities/auction';
 
 import { citiesOptions } from '../api/cities';
 import type { AuctionsFilterValues } from '../model/filters-to-search';
+import ClearAdornment from '@/shared/ui/clear-adornment.component';
 import StatusChips from './status-chips.component';
 
 interface AuctionsFiltersProps {
@@ -104,6 +105,16 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
         size="small"
         value={form.cargo_num}
         onChange={(e) => patch({ cargo_num: e.target.value })}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <ClearAdornment
+                visible={form.cargo_num !== ''}
+                onClear={() => patch({ cargo_num: '' })}
+              />
+            ),
+          },
+        }}
       />
 
       <TextField
@@ -112,6 +123,17 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
         size="small"
         value={form.status}
         onChange={(e) => patch({ status: e.target.value as AuctionStatus | '' })}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <ClearAdornment
+                visible={form.status !== ''}
+                offsetForSelect
+                onClear={() => patch({ status: '' })}
+              />
+            ),
+          },
+        }}
       >
         <MenuItem value="">Любой</MenuItem>
         {statusEntries.map(([code, label]) => (
@@ -131,6 +153,15 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
             multiple: true,
             renderValue: (selected) => <StatusChips statuses={selected as AuctionStatus[]} />,
           },
+          input: {
+            endAdornment: (
+              <ClearAdornment
+                visible={form.statuses.length > 0}
+                offsetForSelect
+                onClear={() => patch({ statuses: [] })}
+              />
+            ),
+          },
         }}
         onChange={(e) => patch({ statuses: e.target.value as unknown as AuctionStatus[] })}
       >
@@ -147,6 +178,17 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
         size="small"
         value={form.auc_type}
         onChange={(e) => patch({ auc_type: e.target.value as AuctionType | '' })}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <ClearAdornment
+                visible={form.auc_type !== ''}
+                offsetForSelect
+                onClear={() => patch({ auc_type: '' })}
+              />
+            ),
+          },
+        }}
       >
         <MenuItem value="">Любой</MenuItem>
         {typeEntries.map(([code, label]) => (
@@ -201,6 +243,16 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
           fullWidth
           value={form.price_from}
           onChange={(e) => patch({ price_from: e.target.value })}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <ClearAdornment
+                  visible={form.price_from !== ''}
+                  onClear={() => patch({ price_from: '' })}
+                />
+              ),
+            },
+          }}
         />
         <TextField
           label="Цена до"
@@ -209,6 +261,16 @@ export const AuctionsFilters = ({ value, onApply, onReset }: AuctionsFiltersProp
           fullWidth
           value={form.price_to}
           onChange={(e) => patch({ price_to: e.target.value })}
+          slotProps={{
+            input: {
+              endAdornment: (
+                <ClearAdornment
+                  visible={form.price_to !== ''}
+                  onClear={() => patch({ price_to: '' })}
+                />
+              ),
+            },
+          }}
         />
       </Stack>
 
