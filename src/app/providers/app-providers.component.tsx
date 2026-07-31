@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import { env } from '@/shared/config/env';
 import { theme } from '@/shared/config/theme';
+import ToastHost from '@/shared/ui/toast-host.component';
 
 interface AppProvidersProps {
   queryClient: QueryClient;
@@ -17,6 +18,7 @@ export function AppProviders({ queryClient, children }: AppProvidersProps) {
       <CssBaseline />
       <QueryClientProvider client={queryClient}>
         {children}
+        <ToastHost />
         {env.isDev ? <ReactQueryDevtools initialIsOpen={false} /> : null}
       </QueryClientProvider>
     </ThemeProvider>
