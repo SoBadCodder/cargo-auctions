@@ -18,6 +18,7 @@ import { toast } from '@/shared/lib/toast-store';
 import { usePlaceBet } from '../api/use-place-bet';
 import { createBetSchema, type BetFormValues } from '../model/bet-schema';
 import { map422ToFieldErrors } from '../model/map-422';
+import BetContext from './bet-context.component';
 
 interface PlaceBetDialogProps {
   auctionUuid: string;
@@ -79,6 +80,7 @@ const PlaceBetDialog = ({ auctionUuid, trading, open, onClose }: PlaceBetDialogP
       <form onSubmit={(event) => void onSubmit(event)}>
         <DialogTitle>{trading.has_my_bet ? 'Изменить ставку' : 'Сделать ставку'}</DialogTitle>
         <DialogContent>
+          <BetContext trading={trading} />
           <DialogContentText sx={{ mb: 2 }}>{hint}</DialogContentText>
           <TextField
             autoFocus
