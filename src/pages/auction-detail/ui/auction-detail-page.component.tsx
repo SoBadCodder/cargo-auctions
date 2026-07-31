@@ -1,11 +1,12 @@
 import { ArrowBack } from '@mui/icons-material';
-import { Alert, Button, Chip, Skeleton, Stack, Typography, Tab, Tabs } from '@mui/material';
+import { Alert, Box, Button, Skeleton, Stack, Typography, Tab, Tabs } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 
 import { auctionDetailOptions, mapAuctionDetail } from '@/entities/auction';
 import { PlaceBetDialog } from '@/features/place-bet';
 import ButtonLink from '@/shared/ui/button-link.component';
+import ChipOverflowGroup, { type ChipDescriptor } from '@/shared/ui/chip-overflow-group.component';
 
 import BetsTab from './bets-tab.component';
 import InfoTab from './info-tab.component';
@@ -47,6 +48,17 @@ const AuctionDetailPage = () => {
   const vm = mapAuctionDetail(data);
   const isBetOpen = search.bet === true && data.trading.can_set_bet;
 
+  const headerChips: ChipDescriptor[] = [
+    { key: 'status', label: vm.statusLabel, color: vm.statusColor },
+    {
+      key: 'trading',
+      label: vm.tradingStatusLabel,
+      color: vm.tradingStatusColor,
+      variant: 'outlined',
+    },
+    { key: 'type', label: vm.aucTypeLabel, variant: 'outlined' },
+  ];
+
   const handlePrimary = () => {
     if (vm.primaryAction.kind === 'make' || vm.primaryAction.kind === 'edit') {
       void navigate({ search: (prev) => ({ ...prev, bet: true }) });
@@ -73,23 +85,28 @@ const AuctionDetailPage = () => {
       <Stack
         direction="row"
         spacing={1}
-        sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}
+        sx={{ justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 1 }}
       >
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>
-          Заявка № {vm.cargoNum}
-        </Typography>
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}
+        <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+            Заявка № {vm.cargoNum}
+          </Typography>
+          <Box sx={{ mt: 1, maxWidth: 560 }}>
+            <ChipOverflowGroup chips={headerChips} />
+          </Box>
+        </Box>
+        <Button
+          variant="contained"
+          disableElevation
+          disabled={vm.primaryAction.disabled}
+          onClick={handlePrimary}
+          sx={{
+            transition: 'transform 120ms ease-out',
+            '&:active': { transform: 'scale(0.96)' },
+          }}
         >
-          <Chip label={vm.aucTypeLabel} variant="outlined" />
-          <Chip color={vm.statusColor} label={vm.statusLabel} />
-          <Chip color={vm.tradingStatusColor} variant="outlined" label={vm.tradingStatusLabel} />
-          <Button variant="contained" disabled={vm.primaryAction.disabled} onClick={handlePrimary}>
-            {vm.primaryAction.label}
-          </Button>
-        </Stack>
+          {vm.primaryAction.label}
+        </Button>
       </Stack>
 
       <Tabs

@@ -131,7 +131,11 @@ const AuctionsListPage = () => {
             </Stack>
           ) : (
             <Stack spacing={2}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ fontVariantNumeric: 'tabular-nums' }}
+              >
                 Найдено: {data.meta.total_items}
               </Typography>
               <Box sx={{ ...gridSx, opacity: isPlaceholderData ? 0.6 : 1 }}>
@@ -146,6 +150,7 @@ const AuctionsListPage = () => {
                     page={page}
                     onChange={(_, value) => changePage(value)}
                     color="primary"
+                    sx={{ '& .MuiPaginationItem-root': { fontVariantNumeric: 'tabular-nums' } }}
                   />
                 </Stack>
               ) : null}
