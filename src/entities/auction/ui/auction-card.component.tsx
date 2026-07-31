@@ -26,6 +26,8 @@ const tabularSx = { fontVariantNumeric: 'tabular-nums' } as const;
 
 const AuctionCard = ({ auction }: AuctionCardProps) => {
   const detailParams = { auctionUuid: auction.uuid };
+  const actionSearch =
+    auction.primaryAction.kind === 'view' ? { tab: 'bets' as const } : { bet: true };
 
   const chips: ChipDescriptor[] = [
     { key: 'status', label: auction.statusLabel, color: auction.statusColor },
@@ -123,6 +125,7 @@ const AuctionCard = ({ auction }: AuctionCardProps) => {
           <ButtonLink
             to="/auctions/$auctionUuid"
             params={detailParams}
+            search={actionSearch}
             fullWidth
             variant="contained"
             disableElevation
